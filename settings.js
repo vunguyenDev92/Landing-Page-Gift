@@ -20,7 +20,7 @@ function setImagePreview(path, source) {
 }
 
 function populate(config) {
-  form.querySelectorAll('input[name]').forEach((input) => {
+  form.querySelectorAll('[name]').forEach((input) => {
     const value = getPath(config, input.name) || '';
     if (typeof value === 'string' && value.startsWith('data:image/')) {
       input.dataset.imageData = value;
@@ -36,7 +36,7 @@ function populate(config) {
 
 function collect() {
   const config = structuredClone(publishedConfig);
-  form.querySelectorAll('input[name]').forEach((input) => {
+  form.querySelectorAll('[name]').forEach((input) => {
     setPath(config, input.name, input.dataset.imageData || input.value.trim());
   });
   return config;
