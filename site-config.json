@@ -1,0 +1,28 @@
+{
+  "brandName": "Lá Thư Nhỏ",
+  "brandTagline": "handmade with love",
+  "contact": {
+    "zaloUrl": "",
+    "instagramUrl": "",
+    "phone": "",
+    "email": ""
+  },
+  "heroImage": "/assets/hero.jpg",
+  "products": {
+    "birthday": {
+      "name": "Mùa Vui",
+      "description": "Một chút rực rỡ cho ngày người ấy thêm tuổi mới.",
+      "image": "/assets/thiep-sinh-nhat.jpg"
+    },
+    "thanks": {
+      "name": "Điều Dịu Dàng",
+      "description": "Dành cho lời cảm ơn đôi khi thật khó nói thành lời.",
+      "image": "/assets/thiep-cam-on.jpg"
+    },
+    "love": {
+      "name": "Chỉ Vì Thương",
+      "description": "Không cần dịp gì, chỉ cần có người để thương.",
+      "image": "/assets/thiep-tinh-yeu.jpg"
+    }
+  }
+}
