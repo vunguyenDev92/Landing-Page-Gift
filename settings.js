@@ -44,7 +44,10 @@ function collect() {
 
 async function load() {
   try {
-    const response = await fetch('/site-config.json', { cache: 'no-store' });
+    let response = await fetch('/settings/content', { cache: 'no-store' });
+    if (response.status === 404 || response.status === 503) {
+      response = await fetch('/site-config.json', { cache: 'no-store' });
+    }
     if (!response.ok) throw new Error('Không tải được cấu hình');
     publishedConfig = await response.json();
     const draft = localStorage.getItem('card-site-draft');
@@ -117,7 +120,41 @@ form.querySelectorAll('input[name$=".image"], input[name="heroImage"]').forEach(
   });
 });
 
-form.addEventListener('submit', saveDraft);
+async function publish(event) {
+  event.preventDefault();
+  if (!publishedConfig || !form.reportValidity()) return;
+  const config = collect();
+  const body = JSON.stringify(config);
+  if (new Blob([body]).size > 4 * 1024 * 1024) {
+    status.textContent = 'Ảnh đang quá lớn để đăng. Hãy chọn ảnh nhỏ hơn.';
+    return;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'Đang đăng thay đổi lên website…';
+  try {
+    const response = await fetch('/settings/content', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body,
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Không đăng được thay đổi.');
+    publishedConfig = result;
+    currentConfig = structuredClone(result);
+    localStorage.removeItem('card-site-draft');
+    populate(currentConfig);
+    status.textContent = 'Đã cập nhật website công khai. Khách mở lại trang sẽ thấy thay đổi mới.';
+  } catch (error) {
+    status.textContent = error.message || 'Không đăng được thay đổi. Vui lòng thử lại.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+form.addEventListener('submit', publish);
+document.querySelector('#save-preview').addEventListener('click', saveDraft);
 document.querySelector('#export-config').addEventListener('click', () => {
   if (!publishedConfig || !form.reportValidity()) return;
   const config = collect();
@@ -128,7 +165,7 @@ document.querySelector('#export-config').addEventListener('click', () => {
   link.download = 'site-config.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status.textContent = 'Đã tải site-config.json. Thay tệp cùng tên trong dự án và triển khai lại lên Vercel.';
+  status.textContent = 'Đã tải bản sao site-config.json về máy.';
 });
 document.querySelector('#reset-draft').addEventListener('click', () => {
   localStorage.removeItem('card-site-draft');

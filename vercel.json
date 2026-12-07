@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/settings/content", "destination": "/api/content" },
     { "source": "/settings", "destination": "/api/settings" }
   ],
   "headers": [

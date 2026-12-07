@@ -1,5 +1,6 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let uiLanguage = 'vi';
+const wishLanguageKey = 'card-site-wish-language-switch';
 const menuLabel = (open) => uiLanguage === 'en' ? (open ? 'Close menu' : 'Open menu') : (open ? 'Đóng menu' : 'Mở menu');
 
 const revealElements = document.querySelectorAll('[data-reveal]');
@@ -19,9 +20,25 @@ if ('IntersectionObserver' in window && !prefersReducedMotion) {
 
 const header = document.querySelector('.site-header');
 const menuToggle = document.querySelector('.menu-toggle');
+const languageToggle = document.querySelector('#language-toggle');
 const navLinks = document.querySelector('.nav__links');
 const heroImage = document.querySelector('[data-parallax] img');
 let scrollTicking = false;
+
+function updateLanguageToggle() {
+  const switchToVietnamese = uiLanguage === 'en';
+  languageToggle.textContent = switchToVietnamese ? 'VI' : 'EN';
+  const label = switchToVietnamese ? 'Chuyển sang tiếng Việt' : 'Switch to English';
+  languageToggle.setAttribute('aria-label', label);
+  languageToggle.title = label;
+}
+
+languageToggle.addEventListener('click', () => {
+  try { sessionStorage.setItem(wishLanguageKey, wishInput.value); } catch { /* The language switch still works without storage. */ }
+  const url = new URL(window.location.href);
+  url.searchParams.set('lang', uiLanguage === 'en' ? 'vi' : 'en');
+  window.location.assign(url.href);
+});
 
 function updateScrollEffects() {
   header.classList.toggle('is-scrolled', window.scrollY > 12);
@@ -170,6 +187,17 @@ copyButton.addEventListener('click', async () => {
   }
 });
 
+const instagramLink = document.querySelector('#instagram-link');
+const shareStatus = document.querySelector('#share-status');
+document.querySelector('#copy-instagram').addEventListener('click', async () => {
+  try {
+    await copyText(instagramLink.href);
+    shareStatus.textContent = uiLanguage === 'en' ? 'Instagram link copied ♡' : 'Đã sao chép liên kết Instagram ♡';
+  } catch {
+    shareStatus.textContent = uiLanguage === 'en' ? 'Could not copy. Open Instagram and copy the link there.' : 'Chưa sao chép được. Bạn có thể mở Instagram rồi sao chép liên kết tại đó.';
+  }
+});
+
 document.querySelector('#year').textContent = new Date().getFullYear();
 
 function safeImageUrl(value) {
@@ -199,30 +227,32 @@ function applyEnglish() {
   const html = {
     '.announcement': '<span class="announcement__flower" aria-hidden="true">✳</span> Every card is a little piece of love made by hand <span class="announcement__flower" aria-hidden="true">✳</span>',
     '.hero .eyebrow': '<span class="eyebrow__line"></span> HANDMADE GREETING CARDS <span class="eyebrow__line"></span>',
-    '#hero-title': 'Words of love<br />made <em>by hand.</em>',
+    '#hero-title': 'Handmade cards<br />for words<br /><em>of your own.</em>',
     '.hero__note': '<span class="hero__note-icon" aria-hidden="true">♡</span><span>Send a little card.<br /><strong>Keep a lovely memory.</strong></span>',
     '.hero__caption': '<span class="hero__caption-line"></span> A heartfelt little gesture',
-    '.section-heading h2': 'For every special moment,<br /><em>a way to say you care.</em>',
+    '.section-heading h2': 'Choose a card for the moment,<br /><em>then make it yours.</em>',
     '.story__quote': '“Some things are<br />more beautiful<br /><em>written down.</em>”',
-    '#story-title': 'Slow down a little.<br /><em>Love a little more.</em>',
-    '#process-title': 'Small details make<br /><em>a meaningful gift.</em>',
-    '#wish-title': 'Start with<br /><em>something sincere.</em>',
+    '#story-title': 'We make each card<br /><em>one at a time.</em>',
+    '#process-title': 'How does a card<br /><em>come together?</em>',
+    '#wish-title': 'Write your message<br /><em>in your own words.</em>',
+    '#share-title': 'See more cards<br /><em>on Instagram.</em>',
     '.wish__prompt': '<span aria-hidden="true">✳</span><p>You do not need perfect words.<br /><strong>Just words that are yours.</strong></p>',
     '#wish-hint': 'Up to 180 characters <span id="wish-count">0</span>/180',
-    '#closing-title': 'The loveliest part is<br /><em>what you want to say.</em>'
+    '#closing-title': 'Found a card you like?<br /><em>Send us a message.</em>'
   };
   const text = {
     '.skip-link': 'Skip to content',
     '.nav__links a[href="#bo-suu-tap"]': 'Collection',
     '.nav__links a[href="#cau-chuyen"]': 'Our story',
     '.nav__links a[href="#cach-lam"]': 'How it is made',
-    '.nav__cta': 'Write a message ✳',
-    '.hero__copy > p': 'Among messages sent in a second, some words deserve to be kept for years. Each card is a gentle pause for someone you care about.',
-    '.hero__actions .button': 'Explore the cards ✳',
+    '.nav__links a[href="/settings"]': 'Settings',
+    '.nav__cta': 'Write a message',
+    '.hero__copy > p': 'Choose a card for a birthday, a thank you or an ordinary day. To order, send us a message on Instagram.',
+    '.hero__actions .button': 'See the cards',
     '.hero__actions .text-link': 'Read our story',
     '.scroll-cue > span:first-child': 'SCROLL TO EXPLORE',
-    '.section-heading .kicker': 'THE LITTLE COLLECTION',
-    '.section-heading > p': 'Choose a card that brings someone to mind. Let your heart write what goes inside.',
+    '.section-heading .kicker': 'THE CARDS',
+    '.section-heading > p': 'Birthday, thank you or an ordinary day — choose a card you like and add your own message.',
     '[data-filter="all"]': 'All 03',
     '[data-filter="birthday"]': 'Birthday',
     '[data-filter="thanks"]': 'Thank you',
@@ -233,32 +263,39 @@ function applyEnglish() {
     '.product[data-category="birthday"] .product__info p': '01 / A HAPPY DAY',
     '.product[data-category="thanks"] .product__info p': '02 / A LITTLE GRATITUDE',
     '.product[data-category="love"] .product__info p': '03 / A LOVING NOTE',
-    '.collection__footnote': 'Photos and card names are examples. Replace them with your own products. ✳',
-    '.story__copy .kicker': 'THE STORY OF LÁ THƯ NHỎ',
+    '.collection__footnote': 'Photos and card names are examples. Replace them with your own products.',
+    '.story__copy .kicker': 'THE STORY OF LITTLEWISH CARDS',
     '.story__copy > p:nth-of-type(2)': 'A handmade card need not be as perfect as a printed one. A slightly uneven cut, a flower placed by hand, the texture of paper — those details make it feel made for one person.',
     '.story__copy > p:nth-of-type(3)': 'We believe words stay with us longer when we can hold them. So each design begins with a simple question: “How will the person receiving it smile?”',
     '.story__copy .text-link': 'See how a card comes to life',
-    '.process__head .kicker': 'FROM ONE PAIR OF HANDS TO ANOTHER',
+    '.process__head .kicker': 'HOW WE MAKE THE CARDS',
     '.process__grid article:nth-child(1) h3': 'Choose the paper',
     '.process__grid article:nth-child(1) p': 'Warm, textured paper makes every touch feel a little more personal.',
     '.process__grid article:nth-child(2) h3': 'Place every detail',
     '.process__grid article:nth-child(2) p': 'Flowers, leaves, folds and colors come together with care.',
     '.process__grid article:nth-child(3) h3': 'Add your words',
     '.process__grid article:nth-child(3) p': 'The most meaningful part is what only you can say.',
-    '.wish__copy .kicker': 'A LITTLE INSPIRATION',
+    '.wish__copy .kicker': 'WRITE A MESSAGE',
     '.wish__copy > p:not(.kicker)': 'Write a few lines for someone on your mind. Your words will appear on the card, ready to copy and share.',
     '.wish__card-top': 'for someone special',
     '.wish__card-bottom': 'with all my love ♡',
     '.wish__form label': 'Your message',
-    '#copy-wish': 'Copy your message ✳',
-    '.closing__inner > p': 'ONE CARD, ONE MEMORY TO KEEP',
-    '#contact-link': 'Ask about a card ✳',
-    '.closing__actions a[href="#bo-suu-tap"]': 'Explore the collection ✳',
+    '#copy-wish': 'Copy your message',
+    '.share__copy .kicker': 'FOLLOW & SHARE',
+    '.share__copy > p:not(.kicker):not(.share__status)': 'Visit us on Instagram to see more cards, save ideas and message us about a card made just for you.',
+    '#instagram-link': 'View Instagram',
+    '#copy-instagram': 'Copy Instagram link',
+    '.share__card-label': 'SCAN TO VISIT',
+    '.share__card-note': 'Or tap View Instagram',
+    '.closing__inner > p': 'NEED A CARD?',
+    '#contact-link': 'Ask about a card',
+    '.closing__actions a[href="#bo-suu-tap"]': 'Explore the collection',
     '.footer__top > p': 'Words of love, kept on paper.\nA sample showcase for handmade greeting cards.',
     '.footer__back': 'Back to top',
+    '.footer__settings': 'Content settings',
     '.footer__bottom > span:last-child': 'Made with care ♡',
     '.dialog-detail > span': 'Suggested for',
-    '#dialog-action': 'Write a message ✳'
+    '#dialog-action': 'Write a message'
   };
   Object.entries(html).forEach(([selector, value]) => { const element = document.querySelector(selector); if (element) element.innerHTML = value; });
   Object.entries(text).forEach(([selector, value]) => { const element = document.querySelector(selector); if (element) element.textContent = value; });
@@ -287,8 +324,10 @@ function applyEnglish() {
 
 function applySiteConfig(config) {
   if (!config || typeof config !== 'object') return;
-  uiLanguage = config.language === 'en' ? 'en' : 'vi';
+  const requestedLanguage = new URLSearchParams(location.search).get('lang');
+  uiLanguage = ['vi', 'en'].includes(requestedLanguage) ? requestedLanguage : (config.language === 'en' ? 'en' : 'vi');
   if (uiLanguage === 'en') applyEnglish();
+  updateLanguageToggle();
   const brandName = typeof config.brandName === 'string' ? config.brandName.trim().slice(0, 60) : '';
   const tagline = typeof config.brandTagline === 'string' ? config.brandTagline.trim().slice(0, 80) : '';
   if (brandName) {
@@ -326,9 +365,21 @@ function applySiteConfig(config) {
     }
   }
   const contact = config.contact || {};
+  const instagramUrl = safeContactUrl(contact.instagramUrl, 'url');
+  if (instagramUrl) {
+    instagramLink.href = instagramUrl;
+    const profile = new URL(instagramUrl);
+    const handle = profile.hostname.endsWith('instagram.com') ? profile.pathname.split('/').filter(Boolean)[0] : '';
+    if (handle) document.querySelector('#instagram-handle').textContent = `@${handle}`;
+    const qrMatches = ['instagram.com', 'www.instagram.com'].includes(profile.hostname) && handle?.toLowerCase() === 'littlewish_cards';
+    document.querySelector('.share__qr-frame').hidden = !qrMatches;
+    document.querySelector('.share__card-label').textContent = qrMatches
+      ? (uiLanguage === 'en' ? 'SCAN TO VISIT' : 'QUÉT MÃ ĐỂ GHÉ THĂM')
+      : (uiLanguage === 'en' ? 'FIND US ON INSTAGRAM' : 'TÌM TỤI MÌNH TRÊN INSTAGRAM');
+  }
   const methods = [
     ['Zalo', safeContactUrl(contact.zaloUrl, 'url')],
-    ['Instagram', safeContactUrl(contact.instagramUrl, 'url')],
+    ['Instagram', instagramUrl],
     [uiLanguage === 'en' ? 'Phone' : 'Điện thoại', safeContactUrl(contact.phone, 'phone')],
     ['Email', safeContactUrl(contact.email, 'email')]
   ].filter(([, url]) => url);
@@ -352,8 +403,9 @@ function applySiteConfig(config) {
 
 async function loadSiteConfig() {
   try {
-    const response = await fetch('/site-config.json', { cache: 'no-store' });
-    if (!response.ok) return;
+    let response = await fetch('/api/content', { cache: 'no-store' });
+    if (!response.ok) response = await fetch('/site-config.json', { cache: 'no-store' });
+    if (!response.ok) { applySiteConfig({}); return; }
     let config = await response.json();
     if (new URLSearchParams(location.search).get('preview') === '1') {
       const draft = localStorage.getItem('card-site-draft');
@@ -362,6 +414,16 @@ async function loadSiteConfig() {
     applySiteConfig(config);
   } catch (error) {
     console.warn('Không tải được cấu hình trang.', error);
+    applySiteConfig({});
   }
 }
-loadSiteConfig();
+loadSiteConfig().then(() => {
+  try {
+    const savedWish = sessionStorage.getItem(wishLanguageKey);
+    if (savedWish !== null) {
+      wishInput.value = savedWish;
+      wishInput.dispatchEvent(new Event('input'));
+      sessionStorage.removeItem(wishLanguageKey);
+    }
+  } catch { /* Storage may be unavailable in private browsing. */ }
+});
